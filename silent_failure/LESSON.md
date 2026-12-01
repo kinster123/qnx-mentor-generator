@@ -1,3 +1,3 @@
 # Lesson
 
-This program creates a channel, which is how QNX processes receive messages.
+This program creates many channels in a loop. Channels use up system resources.

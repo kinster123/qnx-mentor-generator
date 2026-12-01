@@ -16,8 +16,38 @@ CHALLENGE = {
         "Hint 1: Something can go wrong on the ChannelCreate line.",
         "Hint 2: What does ChannelCreate return when it fails?",
         "Answer: It returns -1. The code should check for that before using chid.",
-    ],        "checks": ["== -1", "< 0", "!= -1"],
+    ],
+    "checks": ["== -1", "< 0", "!= -1"],
 }
+
+
+CHALLENGE_2 = {
+    "name": "forgotten_cleanup",
+    "lesson": "This program creates many channels in a loop. Channels use up system resources.",
+    "code": r"""#include <stdio.h>
+#include <sys/neutrino.h>
+
+int main(void) {
+    for (int i = 0; i < 1000; i++) {
+        int chid = ChannelCreate(0);
+        if (chid == -1) {
+            printf("Failed at %d\n", i);
+            return 1;
+        }
+    }
+    printf("Done\n");
+    return 0;
+}
+""",
+    "hints": [
+        "Hint 1: The program creates things but never gives them back.",
+        "Hint 2: Look for a function that is the opposite of ChannelCreate.",
+        "Answer: Call ChannelDestroy(chid) when you are finished with each channel.",
+    ],
+    "checks": ["ChannelDestroy"],
+}
+
+CHALLENGES = [CHALLENGE, CHALLENGE_2]
 
 def generate(challenge):
     folder = Path(challenge["name"])
@@ -36,19 +66,31 @@ def check_fix(challenge):
             print("Nice! Your fix looks right.")
             return
     print("Not yet. Try again, or type 'hint'.")
-generate(CHALLENGE)
+
+
+def choose_challenge():
+    print("Pick a challenge:")
+    for number, challenge in enumerate(CHALLENGES, start=1):
+        print(f"  {number}. {challenge['name']}")
+    pick = int(input("Number: "))
+    return CHALLENGES[pick - 1]
+
+
+challenge = choose_challenge()
+generate(challenge)
+
 
 level = 0
-print("Type 'hint' for a hint, or 'quit' to stop.")
+print("Type 'hint', 'check', or 'quit'.")
 while True:
-    choice = input("> ")
+    choice = input("> ").strip()
     if choice == "hint":
-        if level < len(CHALLENGE["hints"]):
-            give_hint(CHALLENGE, level)
+        if level < len(challenge["hints"]):
+            give_hint(challenge, level)
             level += 1
         else:
             print("No more hints!")
     elif choice == "check":
-        check_fix(CHALLENGE)
+        check_fix(challenge)
     elif choice == "quit":
         break
