@@ -8,6 +8,7 @@ int main(void) {
             printf("Failed at %d\n", i);
             return 1;
         }
+        ChannelDestroy(chid);
     }
     printf("Done\n");
     return 0;

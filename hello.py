@@ -51,6 +51,11 @@ CHALLENGES = [CHALLENGE, CHALLENGE_2]
 
 def generate(challenge):
     folder = Path(challenge["name"])
+    if (folder / "main.c").exists():
+        answer = input("This project already exists. Overwrite it and lose your changes? (y/n): ")
+        if answer.strip().lower() != "y":
+            print("Keeping your existing files.")
+            return
     folder.mkdir(exist_ok=True)
     (folder / "main.c").write_text(challenge["code"])
     (folder / "LESSON.md").write_text("# Lesson\n\n" + challenge["lesson"] + "\n")
@@ -78,6 +83,9 @@ def choose_challenge():
 
 challenge = choose_challenge()
 generate(challenge)
+print()
+print("LESSON:", challenge["lesson"])
+print(f"Open {challenge['name']}/main.c, find the mistake, fix it, save, then type 'check'.")
 
 
 level = 0
